@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS — Employee Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e2e0d8;
+    --text: #1a1917;
+    --muted: #6b6960;
+    --accent: #1a1917;
+    --accent-bg: #f0ede6;
+    --green: #2d6a4f;
+    --green-bg: #e8f5ee;
+    --red: #9b2335;
+    --red-bg: #fdf0f1;
+    --blue: #1e4d8c;
+    --blue-bg: #eef3fb;
+    --amber: #92500e;
+    --amber-bg: #fdf3e3;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* LOGIN */
+  #login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .login-logo {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .login-box h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .login-box p {
+    color: var(--muted);
+    margin-bottom: 2rem;
+    font-size: 14px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  input[type="text"], input[type="email"], input[type="password"],
+  input[type="number"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--text);
+  }
+
+  .field { margin-bottom: 1rem; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--text); color: #fff; border-color: var(--text); }
+  .btn-primary:hover { background: #333; }
+  .btn-danger { color: var(--red); border-color: #f5c5cb; background: var(--red-bg); }
+  .btn-danger:hover { background: #f9e0e3; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  .error-msg {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid #f5c5cb;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  /* APP */
+  #app-page { display: none; min-height: 100vh; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .nav-tabs {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    gap: 0;
+  }
+
+  .nav-tab {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: inherit;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--text); border-bottom-color: var(--text); }
+
+  .main { padding: 2rem; max-width: 1100px; margin: 0 auto; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .page-header h2 { font-size: 18px; font-weight: 600; }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  td {
+    padding: 13px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-header h3 { font-size: 16px; font-weight: 600; }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .actions { display: flex; gap: 6px; }
+
+  /* ANALYTICS */
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .analytics-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .analytics-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1.25rem;
+  }
+
+  .bar-item { margin-bottom: 12px; }
+
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+
+  .bar-track {
+    height: 6px;
+    background: var(--bg);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--text);
+    border-radius: 99px;
+    transition: width 0.6s ease;
+  }
+
+  .empty-state {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .empty-state p { font-size: 14px; }
+
+  .loading { padding: 2rem; text-align: center; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="login-box">
+    <div class="login-logo">EMS System</div>
+    <h1>Welcome back</h1>
+    <p>Sign in to manage your employees</p>
+    <div id="login-error" class="error-msg"></div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="you@example.com" value="faisal@example.com">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••" value="password123">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Sign in</button>
+    <div style="margin-top:1rem;text-align:center">
+      <span style="font-size:13px;color:var(--muted)">No account? </span>
+      <button class="btn btn-sm" onclick="showRegister()" style="border:none;padding:0;font-size:13px;color:var(--text);text-decoration:underline;background:none">Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="register-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Create account</h3>
+      <button class="btn btn-sm" onclick="closeModal('register-modal')">✕</button>
+    </div>
+    <div id="register-error" class="error-msg"></div>
+    <div class="field"><label>Name</label><input type="text" id="reg-name" placeholder="Juan dela Cruz"></div>
+    <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="juan@example.com"></div>
+    <div class="field"><label>Password</label><input type="password" id="reg-password" placeholder="min 6 characters"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('register-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doRegister()">Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-page">
+  <div class="topbar">
+    <div class="topbar-brand">EMS System</div>
+    <div class="topbar-user">
+      <span id="user-name-display"></span>
+      <button class="btn btn-sm" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="switchTab('departments')">Departments</button>
+    <button class="nav-tab" onclick="switchTab('employees')">Employees</button>
+    <button class="nav-tab" onclick="switchTab('projects')">Projects</button>
+    <button class="nav-tab" onclick="switchTab('analytics')">Analytics</button>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="tab-content active">
+      <div class="page-header"><h2>Overview</h2></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Departments</div><div class="stat-value" id="stat-dept">—</div></div>
+        <div class="stat-card"><div class="stat-label">Employees</div><div class="stat-value" id="stat-emp">—</div></div>
+        <div class="stat-card"><div class="stat-label">Projects</div><div class="stat-value" id="stat-proj">—</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Employee</th><th>Position</th><th>Department</th><th>Salary</th></tr></thead>
+          <tbody id="dashboard-table"><tr><td colspan="4" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DEPARTMENTS -->
+    <div id="tab-departments" class="tab-content">
+      <div class="page-header">
+        <h2>Departments</h2>
+        <button class="btn btn-primary" onclick="openModal('dept-modal')">+ Add Department</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Location</th><th>Employees</th><th>Actions</th></tr></thead>
+          <tbody id="dept-table"><tr><td colspan="4" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EMPLOYEES -->
+    <div id="tab-employees" class="tab-content">
+      <div class="page-header">
+        <h2>Employees</h2>
+        <button class="btn btn-primary" onclick="openAddEmployee()">+ Add Employee</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Position</th><th>Department</th><th>Salary</th><th>Actions</th></tr></thead>
+          <tbody id="emp-table"><tr><td colspan="6" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div id="tab-projects" class="tab-content">
+      <div class="page-header">
+        <h2>Projects</h2>
+        <button class="btn btn-primary" onclick="openAddProject()">+ Add Project</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Description</th><th>Department</th><th>Start Date</th><th>Actions</th></tr></thead>
+          <tbody id="proj-table"><tr><td colspan="5" class="loading">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div id="tab-analytics" class="tab-content">
+      <div class="page-header"><h2>Analytics</h2></div>
+      <div class="analytics-grid">
+        <div class="analytics-card">
+          <h3>Employees per department</h3>
+          <div id="chart-emp-dept"></div>
+        </div>
+        <div class="analytics-card">
+          <h3>Average salary per department</h3>
+          <div id="chart-salary-dept"></div>
+        </div>
+        <div class="analytics-card">
+          <h3>Projects per department</h3>
+          <div id="chart-proj-dept"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DEPARTMENT MODAL -->
+<div class="modal-overlay" id="dept-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="dept-modal-title">Add Department</h3>
+      <button class="btn btn-sm" onclick="closeModal('dept-modal')">✕</button>
+    </div>
+    <div class="field"><label>Name</label><input type="text" id="dept-name" placeholder="e.g. Engineering"></div>
+    <div class="field"><label>Location</label><input type="text" id="dept-location" placeholder="e.g. Manila"></div>
+    <input type="hidden" id="dept-id">
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('dept-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDepartment()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMPLOYEE MODAL -->
+<div class="modal-overlay" id="emp-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="emp-modal-title">Add Employee</h3>
+      <button class="btn btn-sm" onclick="closeModal('emp-modal')">✕</button>
+    </div>
+    <div class="field"><label>Name</label><input type="text" id="emp-name" placeholder="Full name"></div>
+    <div class="field"><label>Email</label><input type="email" id="emp-email" placeholder="email@example.com"></div>
+    <div class="field"><label>Position</label><input type="text" id="emp-position" placeholder="e.g. Developer"></div>
+    <div class="field"><label>Salary</label><input type="number" id="emp-salary" placeholder="50000"></div>
+    <div class="field">
+      <label>Department</label>
+      <select id="emp-dept"></select>
+    </div>
+    <input type="hidden" id="emp-id">
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('emp-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEmployee()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="modal-overlay" id="proj-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="proj-modal-title">Add Project</h3>
+      <button class="btn btn-sm" onclick="closeModal('proj-modal')">✕</button>
+    </div>
+    <div class="field"><label>Name</label><input type="text" id="proj-name" placeholder="Project name"></div>
+    <div class="field"><label>Description</label><textarea id="proj-desc" rows="3" placeholder="Optional description"></textarea></div>
+    <div class="field"><label>Start Date</label><input type="date" id="proj-start"></div>
+    <div class="field"><label>End Date</label><input type="date" id="proj-end"></div>
+    <div class="field">
+      <label>Department</label>
+      <select id="proj-dept"></select>
+    </div>
+    <input type="hidden" id="proj-id">
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('proj-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProject()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000/api';
+let token = localStorage.getItem('ems_token') || '';
+let currentUser = JSON.parse(localStorage.getItem('ems_user') || 'null');
+
+async function req(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+  };
+  if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  const data = await r.json();
+  if (!r.ok) throw data;
+  return data;
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showRegister() { openModal('register-modal'); }
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  const err = document.getElementById('login-error');
+  err.style.display = 'none';
+  try {
+    const data = await req('POST', '/login', { email, password });
+    token = data.token;
+    currentUser = data.user;
+    localStorage.setItem('ems_token', token);
+    localStorage.setItem('ems_user', JSON.stringify(currentUser));
+    showApp();
+  } catch(e) {
+    err.style.display = 'block';
+    err.textContent = e.message || 'Invalid credentials';
+  }
+}
+
+async function doRegister() {
+  const name = document.getElementById('reg-name').value;
+  const email = document.getElementById('reg-email').value;
+  const password = document.getElementById('reg-password').value;
+  const err = document.getElementById('register-error');
+  err.style.display = 'none';
+  try {
+    const data = await req('POST', '/register', { name, email, password });
+    token = data.token;
+    currentUser = data.user;
+    localStorage.setItem('ems_token', token);
+    localStorage.setItem('ems_user', JSON.stringify(currentUser));
+    closeModal('register-modal');
+    showApp();
+  } catch(e) {
+    err.style.display = 'block';
+    err.textContent = JSON.stringify(e.errors || e.message || e);
+  }
+}
+
+async function doLogout() {
+  try { await req('POST', '/logout'); } catch(e) {}
+  token = '';
+  currentUser = null;
+  localStorage.removeItem('ems_token');
+  localStorage.removeItem('ems_user');
+  document.getElementById('app-page').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+}
+
+function showApp() {
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('app-page').style.display = 'block';
+  document.getElementById('user-name-display').textContent = currentUser?.name || '';
+  loadDashboard();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'departments') loadDepartments();
+  if (name === 'employees') loadEmployees();
+  if (name === 'projects') loadProjects();
+  if (name === 'analytics') loadAnalytics();
+  if (name === 'dashboard') loadDashboard();
+}
+
+async function loadDashboard() {
+  try {
+    const [depts, emps, projs] = await Promise.all([
+      req('GET', '/departments'),
+      req('GET', '/employees'),
+      req('GET', '/projects')
+    ]);
+    document.getElementById('stat-dept').textContent = depts.length;
+    document.getElementById('stat-emp').textContent = emps.length;
+    document.getElementById('stat-proj').textContent = projs.length;
+    const tbody = document.getElementById('dashboard-table');
+    if (!emps.length) {
+      tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><p>No employees yet</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = emps.slice(0,10).map(e => `
+      <tr>
+        <td><strong>${e.name}</strong></td>
+        <td><span class="badge badge-blue">${e.position}</span></td>
+        <td>${e.department?.name || '—'}</td>
+        <td style="font-family:'DM Mono',monospace">₱${Number(e.salary).toLocaleString()}</td>
+      </tr>`).join('');
+  } catch(e) { console.error(e); }
+}
+
+async function loadDepartments() {
+  const tbody = document.getElementById('dept-table');
+  tbody.innerHTML = '<tr><td colspan="4" class="loading">Loading...</td></tr>';
+  try {
+    const depts = await req('GET', '/departments');
+    const emps = await req('GET', '/employees');
+    if (!depts.length) {
+      tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><p>No departments yet. Add one!</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = depts.map(d => {
+      const count = emps.filter(e => e.department_id === d.id).length;
+      return `<tr>
+        <td><strong>${d.name}</strong></td>
+        <td>${d.location || '<span style="color:var(--muted)">—</span>'}</td>
+        <td><span class="badge badge-green">${count} employees</span></td>
+        <td><div class="actions">
+          <button class="btn btn-sm" onclick="editDepartment(${d.id},'${d.name}','${d.location||''}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteDepartment(${d.id})">Delete</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="4">Error loading data</td></tr>'; }
+}
+
+function editDepartment(id, name, location) {
+  document.getElementById('dept-modal-title').textContent = 'Edit Department';
+  document.getElementById('dept-id').value = id;
+  document.getElementById('dept-name').value = name;
+  document.getElementById('dept-location').value = location;
+  openModal('dept-modal');
+}
+
+async function saveDepartment() {
+  const id = document.getElementById('dept-id').value;
+  const body = {
+    name: document.getElementById('dept-name').value,
+    location: document.getElementById('dept-location').value
+  };
+  try {
+    if (id) await req('PUT', '/departments/' + id, body);
+    else await req('POST', '/departments', body);
+    closeModal('dept-modal');
+    document.getElementById('dept-id').value = '';
+    document.getElementById('dept-name').value = '';
+    document.getElementById('dept-location').value = '';
+    document.getElementById('dept-modal-title').textContent = 'Add Department';
+    loadDepartments();
+  } catch(e) { alert(JSON.stringify(e)); }
+}
+
+async function deleteDepartment(id) {
+  if (!confirm('Delete this department?')) return;
+  try { await req('DELETE', '/departments/' + id); loadDepartments(); }
+  catch(e) { alert('Cannot delete — may have employees or projects.'); }
+}
+
+async function loadEmployees() {
+  const tbody = document.getElementById('emp-table');
+  tbody.innerHTML = '<tr><td colspan="6" class="loading">Loading...</td></tr>';
+  try {
+    const emps = await req('GET', '/employees');
+    if (!emps.length) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>No employees yet. Add one!</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = emps.map(e => `<tr>
+      <td><strong>${e.name}</strong></td>
+      <td style="color:var(--muted)">${e.email}</td>
+      <td><span class="badge badge-blue">${e.position}</span></td>
+      <td>${e.department?.name || '—'}</td>
+      <td style="font-family:'DM Mono',monospace">₱${Number(e.salary).toLocaleString()}</td>
+      <td><div class="actions">
+        <button class="btn btn-sm" onclick="editEmployee(${JSON.stringify(e).replace(/"/g,'&quot;')})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteEmployee(${e.id})">Delete</button>
+      </div></td>
+    </tr>`).join('');
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="6">Error loading data</td></tr>'; }
+}
+
+async function openAddEmployee() {
+  document.getElementById('emp-modal-title').textContent = 'Add Employee';
+  document.getElementById('emp-id').value = '';
+  document.getElementById('emp-name').value = '';
+  document.getElementById('emp-email').value = '';
+  document.getElementById('emp-position').value = '';
+  document.getElementById('emp-salary').value = '';
+  await loadDeptSelect('emp-dept');
+  openModal('emp-modal');
+}
+
+async function editEmployee(e) {
+  document.getElementById('emp-modal-title').textContent = 'Edit Employee';
+  document.getElementById('emp-id').value = e.id;
+  document.getElementById('emp-name').value = e.name;
+  document.getElementById('emp-email').value = e.email;
+  document.getElementById('emp-position').value = e.position;
+  document.getElementById('emp-salary').value = e.salary;
+  await loadDeptSelect('emp-dept', e.department_id);
+  openModal('emp-modal');
+}
+
+async function saveEmployee() {
+  const id = document.getElementById('emp-id').value;
+  const body = {
+    name: document.getElementById('emp-name').value,
+    email: document.getElementById('emp-email').value,
+    position: document.getElementById('emp-position').value,
+    salary: document.getElementById('emp-salary').value,
+    department_id: document.getElementById('emp-dept').value
+  };
+  try {
+    if (id) await req('PUT', '/employees/' + id, body);
+    else await req('POST', '/employees', body);
+    closeModal('emp-modal');
+    loadEmployees();
+  } catch(e) { alert(JSON.stringify(e.errors || e.message || e)); }
+}
+
+async function deleteEmployee(id) {
+  if (!confirm('Delete this employee?')) return;
+  try { await req('DELETE', '/employees/' + id); loadEmployees(); }
+  catch(e) { alert('Error deleting employee.'); }
+}
+
+async function loadProjects() {
+  const tbody = document.getElementById('proj-table');
+  tbody.innerHTML = '<tr><td colspan="5" class="loading">Loading...</td></tr>';
+  try {
+    const projs = await req('GET', '/projects');
+    if (!projs.length) {
+      tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No projects yet. Add one!</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = projs.map(p => `<tr>
+      <td><strong>${p.name}</strong></td>
+      <td style="color:var(--muted);max-width:200px">${p.description || '—'}</td>
+      <td>${p.department?.name || '—'}</td>
+      <td><span class="badge badge-amber">${p.start_date}</span></td>
+      <td><div class="actions">
+        <button class="btn btn-sm" onclick="editProject(${JSON.stringify(p).replace(/"/g,'&quot;')})">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteProject(${p.id})">Delete</button>
+      </div></td>
+    </tr>`).join('');
+  } catch(e) { tbody.innerHTML = '<tr><td colspan="5">Error loading data</td></tr>'; }
+}
+
+async function openAddProject() {
+  document.getElementById('proj-modal-title').textContent = 'Add Project';
+  document.getElementById('proj-id').value = '';
+  document.getElementById('proj-name').value = '';
+  document.getElementById('proj-desc').value = '';
+  document.getElementById('proj-start').value = '';
+  document.getElementById('proj-end').value = '';
+  await loadDeptSelect('proj-dept');
+  openModal('proj-modal');
+}
+
+async function editProject(p) {
+  document.getElementById('proj-modal-title').textContent = 'Edit Project';
+  document.getElementById('proj-id').value = p.id;
+  document.getElementById('proj-name').value = p.name;
+  document.getElementById('proj-desc').value = p.description || '';
+  document.getElementById('proj-start').value = p.start_date;
+  document.getElementById('proj-end').value = p.end_date || '';
+  await loadDeptSelect('proj-dept', p.department_id);
+  openModal('proj-modal');
+}
+
+async function saveProject() {
+  const id = document.getElementById('proj-id').value;
+  const body = {
+    name: document.getElementById('proj-name').value,
+    description: document.getElementById('proj-desc').value,
+    start_date: document.getElementById('proj-start').value,
+    end_date: document.getElementById('proj-end').value || null,
+    department_id: document.getElementById('proj-dept').value
+  };
+  try {
+    if (id) await req('PUT', '/projects/' + id, body);
+    else await req('POST', '/projects', body);
+    closeModal('proj-modal');
+    loadProjects();
+  } catch(e) { alert(JSON.stringify(e.errors || e.message || e)); }
+}
+
+async function deleteProject(id) {
+  if (!confirm('Delete this project?')) return;
+  try { await req('DELETE', '/projects/' + id); loadProjects(); }
+  catch(e) { alert('Error deleting project.'); }
+}
+
+async function loadDeptSelect(selectId, selectedId) {
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = '<option>Loading...</option>';
+  try {
+    const depts = await req('GET', '/departments');
+    sel.innerHTML = depts.map(d =>
+      `<option value="${d.id}" ${d.id == selectedId ? 'selected' : ''}>${d.name}</option>`
+    ).join('');
+  } catch(e) { sel.innerHTML = '<option>Error loading</option>'; }
+}
+
+function renderBar(container, items, labelKey, valueKey, format) {
+  if (!items.length) { container.innerHTML = '<div class="empty-state"><p>No data yet</p></div>'; return; }
+  const max = Math.max(...items.map(i => parseFloat(i[valueKey]) || 0));
+  container.innerHTML = items.map(i => {
+    const val = parseFloat(i[valueKey]) || 0;
+    const pct = max ? (val / max * 100).toFixed(1) : 0;
+    const display = format === 'currency' ? '₱' + Math.round(val).toLocaleString() : val;
+    return `<div class="bar-item">
+      <div class="bar-label"><span>${i[labelKey]}</span><span style="font-family:'DM Mono',monospace;font-size:12px">${display}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+async function loadAnalytics() {
+  try {
+    const [empDept, salaryDept, projDept] = await Promise.all([
+      req('GET', '/analytics/employees-per-department'),
+      req('GET', '/analytics/avg-salary-per-department'),
+      req('GET', '/analytics/projects-per-department')
+    ]);
+    renderBar(document.getElementById('chart-emp-dept'), empDept, 'name', 'employees_count');
+    renderBar(document.getElementById('chart-salary-dept'), salaryDept, 'name', 'avg_salary', 'currency');
+    renderBar(document.getElementById('chart-proj-dept'), projDept, 'name', 'projects_count');
+  } catch(e) { console.error(e); }
+}
+
+// Auto login if token exists
+if (token && currentUser) {
+  showApp();
+}
+</script>
+</body>
+</html>
